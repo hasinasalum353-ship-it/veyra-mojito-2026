@@ -144,8 +144,8 @@ double get totalPrice {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
           child: FilledButton(
-            onPressed: totalItems > 0
-                ?null  
+            onPressed: totalItems == 0
+    ? null   
                 : () {
                     Navigator.push(
                       context,
