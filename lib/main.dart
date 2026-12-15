@@ -329,13 +329,21 @@ Thank you!
 ''';
 
     final url = Uri.parse(
-      'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}',
-    );
+  'https://api.whatsapp.com/send?phone=$whatsappNumber&text=${Uri.encodeComponent(message)}',
+);
 
-    await launchUrl(
-      url,
-      mode: LaunchMode.externalApplication,
-    );
+final opened = await launchUrl(
+  url,
+  mode: LaunchMode.platformDefault,
+);
+
+if (!opened && mounted) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Could not open WhatsApp. Please try again.'),
+    ),
+  );
+}
   }
 
   @override
