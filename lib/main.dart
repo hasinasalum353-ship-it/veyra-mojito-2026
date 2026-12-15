@@ -266,7 +266,8 @@ double get totalPrice {
 }
 
 
-class CartPage extends StatelessWidget {
+
+class CartPage extends StatefulWidget {
   final List<Drink> drinks;
   final List<int> quantities;
   final double totalPrice;
@@ -279,13 +280,36 @@ class CartPage extends StatelessWidget {
   });
 
   @override
+  State<CartPage> createState() => _CartPageState();
+}
+
+class _CartPageState extends State<CartPage> {
+  bool isDelivery = false;
+
+  final TextEditingController phoneController =
+      TextEditingController();
+
+  final TextEditingController addressController =
+      TextEditingController();
+
+  double get finalTotal =>
+      widget.totalPrice + (isDelivery ? 2.000 : 0.000);
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    addressController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ivory,
       appBar: AppBar(
         backgroundColor: ivory,
         foregroundColor: navy,
-        title: const Text('MY BAG'),
+        title: const Text('CHECKOUT'),
         centerTitle: true,
       ),
       body: ListView(
@@ -301,8 +325,8 @@ class CartPage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          for (int i = 0; i < drinks.length; i++)
-            if (quantities[i] > 0)
+          for (int i = 0; i < widget.drinks.length; i++)
+            if (widget.quantities[i] > 0)
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -313,35 +337,126 @@ class CartPage extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            drinks[i].name,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: navy,
-                            ),
-                          ),
-                          Text(
-                            '${quantities[i]} × ${drinks[i].price.toStringAsFixed(3)} OMR',
-                          ),
-                        ],
+                      child: Text(
+                        '${widget.quantities[i]} × ${widget.drinks[i].name}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: navy,
+                        ),
                       ),
                     ),
                     Text(
-                      '${(drinks[i].price * quantities[i]).toStringAsFixed(3)} OMR',
+                      '${(widget.drinks[i].price * widget.quantities[i]).toStringAsFixed(3)} OMR',
                     ),
                   ],
                 ),
               ),
 
           const SizedBox(height: 20),
+
+          const Text(
+            'How would you like to receive your order?',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+
+          RadioListTile<bool>(
+            title: const Text('Pickup — Free'),
+            value: false,
+            groupValue: isDelivery,
+            activeColor: navy,
+            onChanged: (value) {
+              setState(() => isDelivery = value!);
+            },
+          ),
+
+          RadioListTile<bool>(
+            title: const Text('Delivery — 2.000 OMR'),
+            value: true,
+            groupValue: isDelivery,
+            activeColor: navy,
+            onChanged: (value) {
+              setState(() => isDelivery = value!);
+            },
+          ),
+
+          if (isDelivery) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Delivery address',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: addressController,
+              decoration: InputDecoration(
+                hintText: 'Enter your delivery address',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 22),
+
+          const Text(
+            'Your phone number',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              hintText: 'Enter your phone number',
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          const Text(
+            'Payment method',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text('Cash on pickup / cash on delivery'),
+
+          const SizedBox(height: 24),
+
           Text(
-            'TOTAL: ${totalPrice.toStringAsFixed(3)} OMR',
+            'Drinks: ${widget.totalPrice.toStringAsFixed(3)} OMR',
+          ),
+          Text(
+            'Delivery: ${isDelivery ? "2.000" : "0.000"} OMR',
+          ),
+          const Divider(),
+
+          Text(
+            'TOTAL: ${finalTotal.toStringAsFixed(3)} OMR',
             style: const TextStyle(
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
               color: navy,
             ),
@@ -351,4 +466,5 @@ class CartPage extends StatelessWidget {
     );
   }
 }
+
 
