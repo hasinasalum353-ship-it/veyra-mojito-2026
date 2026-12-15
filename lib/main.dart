@@ -1,7 +1,7 @@
 
 
 import 'package:material_ui/material_ui.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 void main() {
   runApp(const VeyraApp());
 }
@@ -295,6 +295,49 @@ class _CartPageState extends State<CartPage> {
   double get finalTotal =>
       widget.totalPrice + (isDelivery ? 2.000 : 0.000);
 
+  Future<void> sendWhatsAppOrder() async {
+    const whatsappNumber = '96876876641';
+
+    final orderLines = <String>[];
+
+    for (int i = 0; i < widget.drinks.length; i++) {
+      if (widget.quantities[i] > 0) {
+        orderLines.add(
+          '${widget.quantities[i]} x ${widget.drinks[i].name}',
+        );
+      }
+    }
+
+    final message = '''
+Hello VÉYRA! I'd like to place an order.
+
+ORDER:
+${orderLines.join('\n')}
+
+Order type: ${isDelivery ? 'Delivery' : 'Pickup'}
+${isDelivery ? 'Address: ${addressController.text}' : ''}
+
+Phone: ${phoneController.text}
+
+Drinks: ${widget.totalPrice.toStringAsFixed(3)} OMR
+Delivery: ${isDelivery ? '2.000' : '0.000'} OMR
+TOTAL: ${finalTotal.toStringAsFixed(3)} OMR
+
+Payment: Cash
+
+Thank you!
+''';
+
+    final url = Uri.parse(
+      'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}',
+    );
+
+    await launchUrl(
+      url,
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
   @override
   void dispose() {
     phoneController.dispose();
@@ -460,10 +503,47 @@ class _CartPageState extends State<CartPage> {
               fontWeight: FontWeight.bold,
               color: navy,
             ),
+                      ),
+
+          const SizedBox(height: 25),
+
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () async {
+                if (phoneController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter your phone number'),
+                    ),
+                  );
+                  return;
+                }
+
+                if (isDelivery &&
+                    addressController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter your delivery address'),
+                    ),
+                  );
+                  return;
+                }
+
+                await sendWhatsAppOrder();
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: navy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(18),
+              ),
+              child: const Text('PLACE ORDER'),
+            ),
           ),
+
         ],
       ),
-    );
+);
   }
 }
 
